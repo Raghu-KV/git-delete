@@ -1,0 +1,31 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  steps:
+    - name: cleanup
+      image: alpine:3
+      script: |
+        #!/bin/sh
+        echo "Cleaning up resources..."
+        rm -rf /workspace/source/*
+        echo "Cleanup completed"
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  workspaces:
+    - name: source
+  steps:
+    - name: run-tests
+      image: python:3.9
+      workingDir: /workspace/source
+      script: |
+        #!/bin/bash
+        pip install nose coverage
+        pip install -r requirements.txt
+        nosetests --with-coverage --cover-package=app
